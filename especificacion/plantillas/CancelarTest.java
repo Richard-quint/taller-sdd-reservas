@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import java.time.LocalDateTime;
 
@@ -18,22 +19,11 @@ public class CancelarTest {
     @Test
     public void cancelarConAnticipacionLiberaElLaboratorio() {
         // Verifica: CA-06
+        // Dado que Ana tiene una reserva el jueves a las 09:00
         Reserva r = servicio.reservar("ana", "LAB-1", jueves9am, 2);
-
+        // Cuando la cancela el jueves a las 07:00 (2 horas antes)
         servicio.cancelar(r.getId(), "ana", jueves9am.minusHours(2));
-
-        assertNull(servicio.buscar(r.getId()));
-        assertTrue(servicio.estaLibre("LAB-1", jueves9am, jueves9am.plusHours(2)));
-        assertTrue(servicio.reservasDe("ana").isEmpty());
-    }
-
-    @Test
-    public void cancelarExactamenteUnaHoraAntesSePermite() {
-        // Verifica: CA-06
-        Reserva r = servicio.reservar("ana", "LAB-1", jueves9am, 2);
-
-        servicio.cancelar(r.getId(), "ana", jueves9am.minusHours(1));
-
+        // Entonces la reserva desaparece, el laboratorio queda libre y ya no cuenta para su límite
         assertNull(servicio.buscar(r.getId()));
         assertTrue(servicio.estaLibre("LAB-1", jueves9am, jueves9am.plusHours(2)));
         assertTrue(servicio.reservasDe("ana").isEmpty());
@@ -42,35 +32,18 @@ public class CancelarTest {
     @Test
     public void cancelarTardeSeRechaza() {
         // Verifica: CA-07
-        Reserva r = servicio.reservar("ana", "LAB-1", jueves9am, 2);
-        LocalDateTime jueves8y1Min = LocalDateTime.of(2026, 12, 10, 8, 1);
-
-        IllegalStateException ex = assertThrows(IllegalStateException.class, () -> {
-            servicio.cancelar(r.getId(), "ana", jueves8y1Min);
-        });
-
-        assertEquals("Solo se puede cancelar con al menos una hora de anticipación", ex.getMessage());
+        fail("Pendiente: escribir la prueba de CA-07");
     }
 
     @Test
     public void cancelarReservaDeOtroSeRechaza() {
         // Verifica: CA-08
-        Reserva r = servicio.reservar("ana", "LAB-1", jueves9am, 2);
-
-        IllegalStateException ex = assertThrows(IllegalStateException.class, () -> {
-            servicio.cancelar(r.getId(), "luis", jueves9am.minusHours(2));
-        });
-
-        assertEquals("Solo el que hizo la reserva puede cancelarla", ex.getMessage());
+        fail("Pendiente: escribir la prueba de CA-08");
     }
 
     @Test
     public void cancelarReservaInexistenteSeRechaza() {
         // Verifica: CA-09
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> {
-            servicio.cancelar(999, "ana", jueves9am.minusHours(2));
-        });
-
-        assertEquals("La reserva no existe", ex.getMessage());
+        fail("Pendiente: escribir la prueba de CA-09");
     }
 }
